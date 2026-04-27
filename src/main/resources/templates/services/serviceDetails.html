@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout (~{::body},'services')}">
+<body>
+  <div class="container-fluid" style="max-width: 600px; padding: 1rem;">
+    
+    <div class="app-header">
+      <a th:href="@{/}" class="text-decoration-none" style="color: var(--text-color);">
+        <i class="fa fa-arrow-left fa-lg"></i>
+      </a>
+      <h4 style="margin: 0; font-weight: 700; color: var(--text-color);">Service Details</h4>
+      <div style="width: 20px;"></div>
+    </div>
+
+    <div class="text-center mt-4 mb-5">
+      <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--primary-gradient); margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-soft);">
+        <i th:class="${'fa fa-3x text-white ' + 
+             (service.name == 'Daycare' ? 'fa-heartbeat' : 
+             (service.name == 'Grooming' ? 'fa-cut' : 
+             (service.name == 'Vaccination' ? 'fa-medkit' : 
+             (service.name == 'Operation' ? 'fa-stethoscope' : 
+             (service.name == 'Pet shop' ? 'fa-shopping-bag' : 'fa-bug')))))}"></i>
+      </div>
+      <h2 th:text="${service.name}" style="color: var(--text-color); font-weight: 800; margin-bottom: 0.5rem;">Service Name</h2>
+      <h4 class="text-primary mb-3" th:text="${'$' + service.price}">$0.00</h4>
+      <p class="text-muted" th:text="${service.description}" style="font-size: 1.1rem; max-width: 400px; margin: 0 auto;">Description</p>
+    </div>
+
+    <div class="card" style="background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius-lg); padding: 1.5rem;">
+      <h5 class="mb-3" style="color: var(--text-color); font-weight: 700;">Book this Service</h5>
+      <p class="text-muted mb-4">To book this service for your pet, please click the button below. You will be asked to select your pet.</p>
+      <form th:action="@{/services/__${service.id}__/book}" method="post">
+        <button type="submit" class="btn btn-primary w-100" style="padding: 1rem; font-size: 1.1rem; border-radius: var(--border-radius-md);">Book Now</button>
+      </form>
+    </div>
+
+  </div>
+</body>
+</html>

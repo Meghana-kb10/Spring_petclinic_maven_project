@@ -19,11 +19,21 @@ package org.springframework.samples.petclinic.system;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import org.springframework.samples.petclinic.service.ClinicServiceRepository;
+import org.springframework.ui.Model;
+
 @Controller
 class WelcomeController {
 
+	private final ClinicServiceRepository clinicServices;
+
+	public WelcomeController(ClinicServiceRepository clinicServices) {
+		this.clinicServices = clinicServices;
+	}
+
 	@GetMapping("/")
-	public String welcome() {
+	public String welcome(Model model) {
+		model.addAttribute("services", this.clinicServices.findAll());
 		return "welcome";
 	}
 

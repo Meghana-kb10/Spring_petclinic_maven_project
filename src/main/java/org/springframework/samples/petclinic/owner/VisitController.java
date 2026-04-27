@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,8 +44,12 @@ class VisitController {
 
 	private final OwnerRepository owners;
 
-	public VisitController(OwnerRepository owners) {
+	private final org.springframework.samples.petclinic.service.ClinicServiceRepository clinicServices;
+
+	public VisitController(OwnerRepository owners,
+			org.springframework.samples.petclinic.service.ClinicServiceRepository clinicServices) {
 		this.owners = owners;
+		this.clinicServices = clinicServices;
 	}
 
 	@InitBinder
@@ -61,7 +66,7 @@ class VisitController {
 	 */
 	@ModelAttribute("visit")
 	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
-			Map<String, Object> model) {
+			Map<String, Object> model, jakarta.servlet.http.HttpSession session) {
 		Optional<Owner> optionalOwner = owners.findById(ownerId);
 		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
 				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
@@ -76,6 +81,18 @@ class VisitController {
 
 		Visit visit = new Visit();
 		pet.addVisit(visit);
+
+		// Check for service booking in session
+		Integer serviceId = (Integer) session.getAttribute("bookedServiceId");
+		if (serviceId != null) {
+			org.springframework.samples.petclinic.service.ClinicService service = this.clinicServices
+				.findById(serviceId);
+			if (service != null) {
+				visit.setService(service);
+				visit.setDescription("Booking for " + service.getName());
+			}
+		}
+
 		return visit;
 	}
 
@@ -90,15 +107,48 @@ class VisitController {
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
-			BindingResult result, RedirectAttributes redirectAttributes) {
+			BindingResult result, RedirectAttributes redirectAttributes, jakarta.servlet.http.HttpSession session) {
 		if (result.hasErrors()) {
 			return "pets/createOrUpdateVisitForm";
 		}
 
+		// Re-attach service if it was in session (since @Valid might have stripped it if
+		// not in form)
+		Integer serviceId = (Integer) session.getAttribute("bookedServiceId");
+		if (serviceId != null) {
+			org.springframework.samples.petclinic.service.ClinicService service = this.clinicServices
+				.findById(serviceId);
+			visit.setService(service);
+			session.removeAttribute("bookedServiceId"); // Clear session
+		}
+
 		owner.addVisit(petId, visit);
-		this.owners.save(owner);
+		Owner savedOwner = this.owners.save(owner);
+
+		if (visit.getService() != null) {
+			Pet savedPet = savedOwner.getPet(petId);
+			Visit savedVisit = savedPet.getVisits()
+				.stream()
+				.max(java.util.Comparator.comparing(Visit::getId))
+				.orElse(visit); // fallback
+			return "redirect:/owners/{ownerId}/pets/" + petId + "/visits/" + savedVisit.getId() + "/receipt";
+		}
+
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
+	}
+
+	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/{visitId}/receipt")
+	public String showReceipt(@PathVariable int ownerId, @PathVariable int petId, @PathVariable int visitId,
+			Model model) {
+		Owner owner = owners.findById(ownerId).orElseThrow();
+		Pet pet = owner.getPet(petId);
+		Visit visit = pet.getVisits().stream().filter(v -> v.getId() == visitId).findFirst().orElseThrow();
+
+		model.addAttribute("owner", owner);
+		model.addAttribute("pet", pet);
+		model.addAttribute("visit", visit);
+		return "owners/receipt";
 	}
 
 }

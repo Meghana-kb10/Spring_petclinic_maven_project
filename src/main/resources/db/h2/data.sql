@@ -22,6 +22,13 @@ INSERT INTO types VALUES (default, 'snake');
 INSERT INTO types VALUES (default, 'bird');
 INSERT INTO types VALUES (default, 'hamster');
 
+INSERT INTO clinic_services VALUES (default, 'Daycare', 'Safe and fun daycare for your pets.', 25.00);
+INSERT INTO clinic_services VALUES (default, 'Grooming', 'Professional grooming and spa services.', 45.00);
+INSERT INTO clinic_services VALUES (default, 'Vaccination', 'Stay up to date with essential vaccinations.', 30.00);
+INSERT INTO clinic_services VALUES (default, 'Operation', 'Advanced surgical care for your pets.', 500.00);
+INSERT INTO clinic_services VALUES (default, 'Pet shop', 'Premium pet food and accessories.', 0.00);
+INSERT INTO clinic_services VALUES (default, 'Anti-flea', 'Effective flea and tick prevention.', 15.00);
+
 INSERT INTO owners VALUES (default, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023');
 INSERT INTO owners VALUES (default, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749');
 INSERT INTO owners VALUES (default, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763');
@@ -47,7 +54,7 @@ INSERT INTO pets VALUES (default, 'Freddy', '2010-03-09', 5, 9);
 INSERT INTO pets VALUES (default, 'Lucky', '2010-06-24', 2, 10);
 INSERT INTO pets VALUES (default, 'Sly', '2012-06-08', 1, 10);
 
-INSERT INTO visits VALUES (default, 7, '2013-01-01', 'rabies shot');
-INSERT INTO visits VALUES (default, 8, '2013-01-02', 'rabies shot');
-INSERT INTO visits VALUES (default, 8, '2013-01-03', 'neutered');
-INSERT INTO visits VALUES (default, 7, '2013-01-04', 'spayed');
+INSERT INTO visits VALUES (default, 7, null, '2013-01-01', 'rabies shot');
+INSERT INTO visits VALUES (default, 8, null, '2013-01-02', 'rabies shot');
+INSERT INTO visits VALUES (default, 8, null, '2013-01-03', 'neutered');
+INSERT INTO visits VALUES (default, 7, null, '2013-01-04', 'spayed');

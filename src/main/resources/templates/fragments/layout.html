@@ -12,6 +12,7 @@
   <title th:text="#{layoutTitle}">PetClinic :: a Spring Framework demonstration</title>
   <link th:href="@{/webjars/font-awesome/css/font-awesome.min.css}" rel="stylesheet">
   <link rel="stylesheet" th:href="@{/resources/css/petclinic.css}" />
+  <link rel="stylesheet" th:href="@{/resources/css/modern.css}" />
 
 </head>
 
@@ -53,12 +54,15 @@
             <span th:text="#{vets}">Veterinarians</span>
           </li>
 
-          <li
-            th:replace="~{::menuItem ('/oups','error','trigger a RuntimeException to see how it is handled','exclamation-triangle',#{error})}">
-            <span class="fa exclamation-triangle" aria-hidden="true"></span>
-            <span th:text="#{error}">Error</span>
+        </ul>
+        
+        <!-- Theme Toggle -->
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a id="theme-toggle" class="nav-link" href="#" style="cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 45px; height: 45px; border-radius: 50%; background: rgba(255,255,255,0.1); margin-left: 10px;">
+              <span class="fa fa-moon-o"></span>
+            </a>
           </li>
-
         </ul>
       </div>
     </div>
@@ -82,6 +86,42 @@
   </div>
 
   <script th:src="@{/webjars/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const themeToggle = document.getElementById('theme-toggle');
+      const htmlElement = document.documentElement;
+      
+      if (themeToggle) {
+        const icon = themeToggle.querySelector('.fa');
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateIcon(savedTheme, icon);
+
+        themeToggle.addEventListener('click', (e) => {
+          e.preventDefault();
+          const currentTheme = htmlElement.getAttribute('data-theme');
+          const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+          
+          htmlElement.setAttribute('data-theme', newTheme);
+          localStorage.setItem('theme', newTheme);
+          updateIcon(newTheme, icon);
+        });
+      }
+    });
+
+    function updateIcon(theme, icon) {
+      if (!icon) return;
+      if (theme === 'dark') {
+        icon.classList.remove('fa-moon-o');
+        icon.classList.add('fa-sun-o');
+      } else {
+        icon.classList.remove('fa-sun-o');
+        icon.classList.add('fa-moon-o');
+      }
+    }
+  </script>
 
 </body>
 

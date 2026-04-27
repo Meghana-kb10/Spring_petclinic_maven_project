@@ -42,6 +42,10 @@ public class Visit extends BaseEntity {
 	@NotBlank
 	private String description;
 
+	@jakarta.persistence.ManyToOne
+	@jakarta.persistence.JoinColumn(name = "service_id")
+	private org.springframework.samples.petclinic.service.ClinicService service;
+
 	/**
 	 * Creates a new instance of Visit for the current date
 	 */
@@ -63,6 +67,14 @@ public class Visit extends BaseEntity {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public org.springframework.samples.petclinic.service.ClinicService getService() {
+		return service;
+	}
+
+	public void setService(org.springframework.samples.petclinic.service.ClinicService service) {
+		this.service = service;
 	}
 
 }
